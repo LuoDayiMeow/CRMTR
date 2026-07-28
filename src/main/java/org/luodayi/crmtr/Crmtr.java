@@ -28,6 +28,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.luodayi.crmtr.init.ModBlocks;
+import org.luodayi.crmtr.init.ModItems;
 import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/mods.toml file
@@ -39,8 +40,7 @@ public class Crmtr {
     // Directly reference a slf4j logger
     private static final Logger LOGGER = LogUtils.getLogger();
     // 方块注册已移至ModBlocks类中管理，避免重复定义
-    // Create a Deferred Register to hold Items which will all be registered under the "crmtr" namespace
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
+    // 物品注册已移至ModItems类中管理，避免重复定义
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "crmtr" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -53,8 +53,8 @@ public class Crmtr {
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
 
-        // Register the Deferred Register to the mod event bus so items get registered
-        ITEMS.register(modEventBus);
+        // 注册ModItems中的物品
+        ModItems.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 
@@ -83,7 +83,10 @@ public class Crmtr {
 
     // Add items to creative tabs
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        // 目前无物品需要添加到创造模式标签
+        // 将原材料物品添加到材料标签
+        if (event.getTabKey() == CreativeModeTabs.MATERIALS) {
+            event.accept(ModItems.RAW_MATERIAL);
+        }
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call
